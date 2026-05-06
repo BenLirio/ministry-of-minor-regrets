@@ -1,18 +1,27 @@
-/* Aesthetic: thermal-receipt + brutalist government-form — carbon-copy pink paper, monospace audit type, stamped seals, hard rules, no gradients */
+/* Aesthetic: thermal-receipt + brutalist government-form — manila form paper,
+   monospace audit type, navy seals, stamp-red verdicts, hard rules, no gradients */
 
 :root {
-  --paper: #ffd6de;          /* carbon-copy pink */
-  --paper-shadow: #e9a8b2;
-  --ink: #1a0f12;
-  --ink-soft: #3a2428;
+  --paper: #f3e6c2;          /* manila form */
+  --paper-shadow: #d6c596;
+  --ink: #14181f;
+  --ink-soft: #3a4150;
   --stamp-red: #b81d2b;
-  --stamp-red-faded: #a82634;
-  --seal-blue: #1f3e7a;
-  --rule: #1a0f12;
-  --bg-outer: #2a1b1f;
+  --stamp-red-faded: #92131f;
+  --seal-blue: #14366b;
+  --rule: #14181f;
+  --bg-outer: #1c2230;
+  --bg-outer-2: #0e1219;
+  --within: #1f6b3b;
+  --within-soft: rgba(31,107,59,0.12);
+  --hot: #b81d2b;
 }
 
 * { box-sizing: border-box; }
+
+/* Author CSS that sets `display` on .stepper-card / .receipt-wrap would
+   otherwise outrank the UA default `[hidden]{display:none}`. Force it. */
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -27,18 +36,18 @@ html, body {
 }
 
 body {
-  padding: 20px 12px 60px;
+  padding: 16px 12px env(safe-area-inset-bottom, 24px);
   background-image:
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 4px),
-    radial-gradient(circle at 20% 10%, #3a252b 0%, #2a1b1f 55%, #18100f 100%);
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 20% 10%, #2a3346 0%, var(--bg-outer) 55%, var(--bg-outer-2) 100%);
 }
 
 #app {
-  max-width: 520px;
+  max-width: 540px;
   margin: 0 auto;
 }
 
-/* ---------- Paper sheets (carbon-copy pink) ---------- */
+/* ---------- Paper sheets ---------- */
 .form-card,
 .loading-card,
 .receipt-wrap {
@@ -48,7 +57,7 @@ body {
     0 2px 0 var(--paper-shadow),
     0 14px 30px rgba(0,0,0,0.55);
   position: relative;
-  padding: 24px 22px 28px;
+  padding: 22px 22px 18px;
   border: 1px solid rgba(0,0,0,0.08);
 }
 
@@ -69,19 +78,30 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* ---------- FORM ---------- */
-.form-header { position: relative; }
+/* ---------- STEPPER CARD: fills the viewport, no scroll within a step ---------- */
+.stepper-card {
+  min-height: calc(100dvh - 32px);
+  min-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.stepper-header {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
 
 .seal-row {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .seal {
-  width: 82px;
-  height: 82px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   border: 3px double var(--seal-blue);
   color: var(--seal-blue);
@@ -103,107 +123,215 @@ body {
   opacity: 0.55;
 }
 .seal-inner {
-  font-size: 9px;
-  letter-spacing: 1.5px;
+  font-size: 8.5px;
+  letter-spacing: 1.4px;
   line-height: 1.15;
   font-family: 'Special Elite', 'IBM Plex Mono', monospace;
 }
 
 .form-meta {
   flex: 1;
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   color: var(--ink-soft);
   border: 1px solid var(--ink);
-  padding: 6px 8px;
+  padding: 5px 7px;
 }
 .meta-row {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 0;
+  padding: 1px 0;
   border-bottom: 1px dotted rgba(0,0,0,0.35);
 }
 .meta-row:last-child { border-bottom: none; }
 
-.form-header h1 {
-  font-family: 'Special Elite', 'IBM Plex Mono', monospace;
-  font-size: 24px;
-  line-height: 1.1;
-  margin: 10px 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.preamble {
-  font-size: 12px;
-  line-height: 1.45;
+/* ---------- Step status (counter + progress dots) ---------- */
+.step-status {
+  margin-top: 10px;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
   padding: 8px 0;
-  margin: 10px 0 18px;
-  color: var(--ink-soft);
 }
-
-/* Fields */
-.field {
-  display: block;
-  border-bottom: 1px dashed rgba(26,15,18,0.45);
-  padding: 10px 0 14px;
-  position: relative;
-}
-.field:last-of-type { border-bottom: 1px solid var(--ink); }
-
-.q-num {
-  display: inline-block;
+.step-counter {
   font-family: 'Special Elite', monospace;
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--stamp-red);
+  margin-bottom: 6px;
+}
+.step-progress {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.progress-dot {
+  flex: 1;
+  height: 8px;
+  background: rgba(20,24,31,0.18);
+  border: 1px solid var(--ink);
+}
+.progress-dot.done {
+  background: var(--ink);
+}
+.progress-dot.current {
+  background: var(--stamp-red);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+/* ---------- Step body (the question card) ---------- */
+.step-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 0 8px;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.step-num {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
   background: var(--ink);
   color: var(--paper);
-  padding: 1px 7px;
-  margin-right: 8px;
+  padding: 2px 8px;
   letter-spacing: 1.5px;
-}
-.q-label {
-  display: inline;
-  font-weight: 600;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-.q-hint {
-  display: block;
-  font-size: 11px;
-  color: var(--ink-soft);
-  margin: 4px 0 8px;
-  font-style: italic;
+  margin-bottom: 14px;
 }
 
-.field input[type="number"] {
-  width: 100%;
-  min-height: 44px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 17px;
+.step-q-label {
+  display: block;
+  font-family: 'Special Elite', 'IBM Plex Mono', monospace;
+  font-size: 22px;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: 0.2px;
+  margin-bottom: 8px;
   color: var(--ink);
-  background: transparent;
+}
+
+.step-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-style: italic;
+  margin-bottom: 18px;
+}
+
+.step-input {
+  width: 100%;
+  min-height: 56px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255,255,255,0.35);
   border: none;
-  border-bottom: 2px solid var(--ink);
-  padding: 6px 4px;
+  border-bottom: 3px solid var(--ink);
+  padding: 8px 6px;
   outline: none;
   border-radius: 0;
   -moz-appearance: textfield;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
 }
-.field input[type="number"]::-webkit-outer-spin-button,
-.field input[type="number"]::-webkit-inner-spin-button {
+.step-input::-webkit-outer-spin-button,
+.step-input::-webkit-inner-spin-button {
   -webkit-appearance: none; margin: 0;
 }
-.field input[type="number"]:focus {
-  background: rgba(255,255,255,0.35);
+.step-input:focus {
   border-bottom-color: var(--stamp-red);
 }
-.field input[type="number"]::placeholder {
-  color: rgba(26,15,18,0.35);
+.step-input::placeholder {
+  color: rgba(26,15,18,0.30);
+  font-weight: 400;
   font-style: italic;
+  font-size: 18px;
+}
+
+.step-stamp {
+  margin-top: 12px;
+  min-height: 24px;
+  font-family: 'Special Elite', 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.step-stamp.heavy {
+  color: var(--stamp-red);
+  border: 1.5px dashed var(--stamp-red);
+  padding: 4px 7px;
+  display: inline-block;
+  background: rgba(184,29,43,0.06);
+}
+.step-stamp.within {
+  color: var(--within);
+  border: 1.5px dashed var(--within);
+  padding: 4px 7px;
+  display: inline-block;
+  background: var(--within-soft);
+}
+
+/* In-flow vote row — small, secondary, under the stamp. Not the main CTA;
+   primary action is FILE & CONTINUE in the footer. Kept understated so the
+   eye lands on the input + primary button, not on this. */
+.step-vote-row {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(20,24,31,0.18);
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.step-vote-btns {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.step-vote-btn {
+  align-self: flex-start;
+}
+.step-vote-hint {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--ink-soft);
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* ---------- Step footer (cumulative + buttons) ---------- */
+.step-foot {
+  flex-shrink: 0;
+  border-top: 1px solid var(--ink);
+  padding-top: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.cumulative {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--ink-soft);
+  text-align: center;
+  padding: 4px 6px;
+  border: 1.5px solid var(--ink);
+  margin-bottom: 8px;
+  background: rgba(255,255,255,0.18);
+  font-variant-numeric: tabular-nums;
+}
+.cumulative.hot {
+  color: var(--stamp-red);
+  border-color: var(--stamp-red);
+  background: rgba(184,29,43,0.05);
 }
 
 .error-line {
@@ -213,33 +341,57 @@ body {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  margin: 10px 0 4px;
+  text-align: center;
+  margin-bottom: 6px;
 }
 
-.stamp-btn {
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  margin-top: 14px;
+.step-buttons {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.step-back, .step-next {
   font-family: 'Special Elite', 'IBM Plex Mono', monospace;
-  font-size: 17px;
-  letter-spacing: 2px;
-  color: var(--paper);
-  background: var(--ink);
-  border: none;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  min-height: 52px;
   cursor: pointer;
   text-transform: uppercase;
   border-radius: 0;
-  transition: transform 80ms ease, background 80ms ease;
+  padding: 0 14px;
 }
-.stamp-btn:hover { background: var(--stamp-red); }
-.stamp-btn:active { transform: translateY(1px); }
+.step-back {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+.step-back:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.step-back:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.step-next {
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+}
+.step-next:hover {
+  background: var(--stamp-red);
+  border-color: var(--stamp-red);
+}
+.step-next:active {
+  transform: translateY(1px);
+}
 
 .disclaimer {
-  font-size: 10px;
+  font-size: 9.5px;
   text-align: center;
   color: var(--ink-soft);
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -294,7 +446,6 @@ body {
 .receipt-wrap {
   margin-top: 16px;
   padding: 22px 18px 26px;
-  /* thermal-receipt deckle edges */
   --tooth: 10px;
   -webkit-mask-image:
     radial-gradient(circle var(--tooth) at var(--tooth) 0, transparent 98%, #000 100%),
@@ -375,6 +526,72 @@ body {
   font-style: italic;
 }
 .r-line.heavy .val { color: var(--stamp-red); }
+
+/* Vote button — quiet text-link, NOT a stamp. Lives one tier below the
+   primary CTA (FILE & CONTINUE) so the eye lands on the input and the
+   primary button first; recommending a question is a power-user opt-in. */
+.vote-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: 'Special Elite', 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dotted var(--ink-soft);
+  padding: 2px 0 1px;
+  cursor: pointer;
+  border-radius: 0;
+  line-height: 1.2;
+  min-height: 0;
+  transition: color 90ms, border-color 90ms;
+}
+.vote-btn:hover:not(:disabled) {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.vote-btn:active:not(:disabled) {
+  color: var(--ink);
+}
+.vote-btn:disabled { cursor: default; }
+.vote-btn .vote-count {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+.vote-btn.voted {
+  color: var(--ink-soft);
+  border-bottom-color: transparent;
+  opacity: 0.7;
+}
+.vote-btn.voted .vote-count { color: var(--ink-soft); }
+
+/* Downvote — same quiet text-link tier as recommend, just a different
+   verbal/symbol pairing. Active state uses stamp-red so the user
+   visibly registers their dissent without screaming for attention. */
+.vote-btn-down:hover:not(:disabled) {
+  color: var(--stamp-red);
+  border-bottom-color: var(--stamp-red);
+}
+.vote-btn-down.downvoted {
+  color: var(--stamp-red);
+  border-bottom-color: transparent;
+  opacity: 0.85;
+}
+.vote-btn-down.downvoted .vote-count { color: var(--stamp-red); opacity: 0.7; }
+/* When one side fires, the other locks out — keep it visible but inert
+   so the user sees what would have been the alternative. */
+.vote-btn.locked {
+  opacity: 0.4;
+  border-bottom-color: transparent;
+}
 
 .r-total {
   display: grid;
@@ -511,9 +728,23 @@ body {
 
 /* ---------- narrow screens ---------- */
 @media (max-width: 380px) {
-  body { padding: 14px 8px 50px; }
-  .form-card, .loading-card, .receipt-wrap { padding: 18px 14px 22px; }
-  .form-header h1 { font-size: 20px; }
+  body { padding: 10px 8px env(safe-area-inset-bottom, 18px); }
+  .form-card, .loading-card, .receipt-wrap { padding: 16px 14px 14px; }
+  .seal { width: 60px; height: 60px; }
+  .seal-inner { font-size: 7.5px; letter-spacing: 1.2px; }
+  .form-meta { font-size: 10px; }
+  .step-q-label { font-size: 19px; }
+  .step-input { font-size: 24px; min-height: 50px; }
+  .step-input::placeholder { font-size: 16px; }
+  .step-back, .step-next { font-size: 12.5px; min-height: 48px; padding: 0 10px; }
   .stamp-verdict { font-size: 15px; padding: 8px 10px; }
-  .seal { width: 70px; height: 70px; }
+}
+
+/* very short viewports — keep things compact */
+@media (max-height: 680px) {
+  .step-card { padding: 10px 0 6px; }
+  .step-q-label { font-size: 18px; margin-bottom: 6px; }
+  .step-hint { margin-bottom: 12px; }
+  .step-input { font-size: 22px; min-height: 48px; }
+  .step-num { margin-bottom: 8px; }
 }
